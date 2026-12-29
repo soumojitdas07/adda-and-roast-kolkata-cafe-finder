@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adda &amp; Roast — Kolkata Cafe Finder</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23245038'/%3E%3Cpath d='M7.5 15.5h13v5a5.5 5.5 0 0 1-5.5 5.5h-2a5.5 5.5 0 0 1-5.5-5.5v-5Z' fill='none' stroke='%23F6F7F2' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M20.5 17h1.6a2.9 2.9 0 0 1 0 5.8h-2' fill='none' stroke='%23F6F7F2' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M14.5 12c0-3.4 2.4-6 5.6-6.2-.2 3.3-2.4 5.8-5.6 6.2Z' fill='%23F6F7F2'/%3E%3Cpath d='M11.2 12c-.5-1.5-.3-2.8.5-3.8' fill='none' stroke='%23F6F7F2' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Discover cafes and restaurants across Kolkata with real-time Google Maps locations, photos, ratings, reviews, search, and filters for open now, saved spots, distance, and A–Z."
+    />
+    <meta property="og:title" content="Adda &amp; Roast — Kolkata Cafe Finder" />
+    <meta
+      property="og:description"
+      content="Discover cafes and restaurants across Kolkata with real-time Google Maps locations, photos, ratings, reviews, search, and filters for open now, saved spots, distance, and A–Z."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Quota Exceeded Banner -->
+    <div id="quota-banner" class="quota-banner" hidden>
+      <span>
+        Google Maps Platform quota reached. If you are the app owner, visit
+        <a
+          href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+          target="_blank"
+          rel="noopener noreferrer"
+          >maps developer site</a
+        >
+        for instructions to update your account.
+      </span>
+    </div>
+
+    <!-- Missing API Key Fallback -->
+    <div id="missing-key-screen" class="missing-key-screen" hidden>
+      <div class="missing-key-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-lg text-forest" aria-hidden="true">
+          <path d="M10 2v2" /><path d="M14 2v2" /><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /><path d="M6 2v2" />
+        </svg>
+        <h1>Google Maps connection required</h1>
+        <p>
+          Configure <code>VITE_GOOGLE_MAPS_API_KEY</code> to load live Kolkata cafe and restaurant locations, photos, ratings, and Google reviews.
+        </p>
+      </div>
+    </div>
+
+    <!-- Main Application Shell -->
+    <div id="app-shell" class="app-shell">
+      <!-- Sticky Top Header -->
+      <header class="site-header">
+        <div class="header-inner">
+          <button type="button" id="brand-btn" class="brand-btn">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7.5 15.5h13v5a5.5 5.5 0 0 1-5.5 5.5h-2a5.5 5.5 0 0 1-5.5-5.5v-5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M20.5 17h1.6a2.9 2.9 0 0 1 0 5.8h-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path d="M14.5 12c0-3.4 2.4-6 5.6-6.2-.2 3.3-2.4 5.8-5.6 6.2Z" fill="currentColor" />
+                <path d="M11.2 12c-.5-1.5-.3-2.8.5-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="brand-name">Adda &amp; Roast</span>
+          </button>
+
+          <nav id="header-nav" class="header-nav" aria-label="Kolkata neighborhoods"></nav>
+
+          <div class="header-actions">
+            <button type="button" id="locate-btn" class="btn-primary">
+              <svg id="locate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" aria-hidden="true">
+                <line x1="2" x2="5" y1="12" y2="12" /><line x1="19" x2="22" y1="12" y2="12" /><line x1="12" x2="12" y1="2" y2="5" /><line x1="12" x2="12" y1="19" y2="22" /><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="3" />
+              </svg>
+              <span id="locate-spinner" class="spinner" hidden aria-hidden="true"></span>
+              <span id="locate-label">Use My Location</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Category Switcher Bar: Cafe / Restaurant -->
+      <div class="category-bar">
+        <div class="category-bar-inner">
+          <div class="category-tabs" role="tablist" aria-label="Browse category">
+            <span id="category-indicator" class="category-indicator gpu-slide" aria-hidden="true"></span>
+            <button type="button" role="tab" id="tab-cafe" class="category-tab is-active" aria-selected="true" data-category="cafe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" aria-hidden="true">
+                <path d="M10 2v2" /><path d="M14 2v2" /><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /><path d="M6 2v2" />
+              </svg>
+              <span>Cafe</span>
+            </button>
+            <button type="button" role="tab" id="tab-restaurant" class="category-tab" aria-selected="false" data-category="restaurant">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" aria-hidden="true">
+                <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8" /><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7" /><path d="m2.1 21.8 6.4-6.3" /><path d="m19 5-7 7" />
+              </svg>
+              <span>Restaurant</span>
+            </button>
+          </div>
+
+          <!-- Mobile List / Map Switcher -->
+          <div class="mobile-view-toggle" role="group" aria-label="Toggle view">
+            <button type="button" id="mobile-list-btn" class="mobile-view-btn is-active" aria-label="Show list view">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+                <line x1="8" x2="21" y1="6" y2="6" /><line x1="8" x2="21" y1="12" y2="12" /><line x1="8" x2="21" y1="18" y2="18" /><line x1="3" x2="3.01" y1="6" y2="6" /><line x1="3" x2="3.01" y1="12" y2="12" /><line x1="3" x2="3.01" y1="18" y2="18" />
+              </svg>
+              <span class="mobile-btn-label">List</span>
+            </button>
+            <button type="button" id="mobile-map-btn" class="mobile-view-btn" aria-label="Show map view">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+                <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" />
+              </svg>
+              <span class="mobile-btn-label">Map</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split Workspace -->
+      <main id="workspace" class="workspace">
+        <!-- Left Column: Controls & Cards -->
+        <section id="list-pane" class="list-pane">
+          <div class="list-inner">
+            <div class="hero-intro">
+              <h1 id="active-heading" class="hero-heading">Cafes in Park Street</h1>
+              <p id="active-subtitle" class="hero-subtitle">
+                Real-time Kolkata coffee houses, heritage haunts, and garden cafes.
+              </p>
+            </div>
+
+            <div id="location-notice" class="location-notice animate-fade-in" hidden></div>
+
+            <!-- Filter Toolbar -->
+            <div class="toolbar">
+              <div class="toolbar-top">
+                <form id="search-form" class="search-form" role="search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm text-muted" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    id="search-input"
+                    type="text"
+                    placeholder="Search by cafe name, street, cuisine..."
+                    aria-label="Search by cafe name, street, or cuisine"
+                    autocomplete="off"
+                  />
+                  <button type="button" id="search-clear-btn" class="search-clear-btn" aria-label="Clear search" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+                      <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+                    </svg>
+                  </button>
+                  <button type="submit" class="search-submit-btn">Search</button>
+                </form>
+
+                <!-- Animated Segmented Sort Control (Distance | A-Z) -->
+                <div class="sort-control" role="group" aria-label="Sort cafes by" id="sort-group">
+                  <span class="sort-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+                      <path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" />
+                    </svg>
+                    Sort
+                  </span>
+                  <div class="sort-track">
+                    <span id="sort-indicator" class="sort-indicator gpu-slide" aria-hidden="true"></span>
+                    <button type="button" class="sort-btn is-active" data-sort="distance">Distance</button>
+                    <button type="button" class="sort-btn" data-sort="name">A–Z</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Neighborhood Quick-Switch Row -->
+              <div id="area-pills" class="area-pills cafe-scroll">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs text-muted shrink-0" aria-hidden="true">
+                  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />
+                </svg>
+              </div>
+
+              <!-- Filter Toggles (Open Now | Saved Spots) + Result Count -->
+              <div class="filter-row">
+                <div class="filter-toggles">
+                  <button type="button" id="toggle-open" class="filter-toggle" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    <span>Open Now</span>
+                  </button>
+                  <button type="button" id="toggle-saved" class="filter-toggle" aria-pressed="false">
+                    <svg class="heart-svg icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                    </svg>
+                    <span id="saved-toggle-label">Saved Spots</span>
+                  </button>
+                </div>
+                <p id="result-count" class="result-count">0 cafes</p>
+              </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="error-state" hidden>
+              <div class="error-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm shrink-0" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+                <span id="error-heading">Could not load live cafes</span>
+              </div>
+              <p id="error-message" class="error-message"></p>
+              <button type="button" id="retry-btn" class="btn-primary btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />
+                </svg>
+                <span>Retry</span>
+              </button>
+            </div>
+
+            <!-- Loading Skeleton Grid -->
+            <div id="skeleton-grid" class="card-grid" aria-hidden="true">
+              <div class="skeleton-card"><div class="skeleton-warm skeleton-photo"></div><div class="skeleton-body"><div class="skeleton-warm skeleton-line w-3/4"></div><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line sm w-2/3 mt"></div></div></div>
+              <div class="skeleton-card"><div class="skeleton-warm skeleton-photo"></div><div class="skeleton-body"><div class="skeleton-warm skeleton-line w-3/4"></div><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line sm w-2/3 mt"></div></div></div>
+              <div class="skeleton-card"><div class="skeleton-warm skeleton-photo"></div><div class="skeleton-body"><div class="skeleton-warm skeleton-line w-3/4"></div><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line sm w-2/3 mt"></div></div></div>
+              <div class="skeleton-card"><div class="skeleton-warm skeleton-photo"></div><div class="skeleton-body"><div class="skeleton-warm skeleton-line w-3/4"></div><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line sm w-2/3 mt"></div></div></div>
+              <div class="skeleton-card"><div class="skeleton-warm skeleton-photo"></div><div class="skeleton-body"><div class="skeleton-warm skeleton-line w-3/4"></div><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line sm w-2/3 mt"></div></div></div>
+              <div class="skeleton-card"><div class="skeleton-warm skeleton-photo"></div><div class="skeleton-body"><div class="skeleton-warm skeleton-line w-3/4"></div><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line sm w-2/3 mt"></div></div></div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state" hidden>
+              <div id="empty-icon" class="empty-icon" aria-hidden="true"></div>
+              <h2 id="empty-heading">No matching cafes found</h2>
+              <p>Try clearing your search, relaxing filters, or switching to another Kolkata neighborhood.</p>
+              <button type="button" id="reset-filters-btn" class="btn-primary btn-sm">Reset filters</button>
+            </div>
+
+            <!-- Live Place Card Grid -->
+            <div id="cafe-grid" class="card-grid" hidden></div>
+
+            <!-- Footer -->
+            <footer class="site-footer">
+              <span class="footer-brand-group">
+                <span>Adda &amp; Roast &middot; Kolkata</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>
+                  Icon:
+                  <a href="./adda-and-roast-icon.svg" download="adda-and-roast-icon.svg">SVG</a>
+                  /
+                  <button type="button" id="download-icon-png-btn" class="footer-link-btn">PNG</button>
+                </span>
+              </span>
+              <span>
+                Map, photos, ratings &amp; reviews provided by
+                <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Google Maps</a>
+              </span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- Right Column: Sticky Interactive Google Map -->
+        <aside id="map-pane" class="map-pane" aria-label="Kolkata cafes map">
+          <div id="google-map" class="map-canvas"></div>
+          <div id="search-area-wrap" class="search-area-wrap animate-fade-in" hidden>
+            <button type="button" id="search-area-btn" class="search-area-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" />
+              </svg>
+              <span>Search this area</span>
+            </button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Detail Slide-Over Drawer -->
+    <div id="detail-drawer" class="drawer-root" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+      <button type="button" id="drawer-backdrop" class="drawer-backdrop animate-fade-in" aria-label="Close place details"></button>
+      <aside class="drawer-panel animate-drawer-in">
+        <div class="drawer-topbar">
+          <span id="drawer-type-label" class="drawer-type-label">Cafe Details &middot; Google Maps</span>
+          <div class="drawer-top-actions">
+            <button type="button" id="drawer-save-btn" class="drawer-action-btn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+              <span id="drawer-save-label">Save</span>
+            </button>
+            <button type="button" id="drawer-close-btn" class="drawer-close-btn" aria-label="Close panel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" aria-hidden="true">
+                <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="drawer-scroll cafe-scroll">
+          <!-- Interactive Photo Gallery -->
+          <div class="drawer-gallery">
+            <div id="drawer-photo-stage" class="drawer-photo-stage"></div>
+            <div class="photo-gradient-lg" aria-hidden="true"></div>
+            <button type="button" id="gallery-prev" class="gallery-nav prev" aria-label="Previous photo" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <button type="button" id="gallery-next" class="gallery-nav next" aria-label="Next photo" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+            <div class="gallery-footer">
+              <span id="gallery-attr"></span>
+              <span id="gallery-counter" class="gallery-counter" hidden></span>
+            </div>
+          </div>
+
+          <!-- Thumbnail Strip -->
+          <div id="drawer-thumbs" class="drawer-thumbs cafe-scroll" hidden></div>
+
+          <!-- Core Content -->
+          <div class="drawer-content">
+            <div class="drawer-header-block">
+              <h2 id="drawer-title" class="drawer-title"></h2>
+              <div id="drawer-meta" class="drawer-meta"></div>
+              <div id="drawer-open-status" class="drawer-open-status" hidden></div>
+              <p id="drawer-summary" class="drawer-summary" hidden></p>
+            </div>
+
+            <div class="drawer-links">
+              <a id="drawer-directions-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary drawer-link-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" aria-hidden="true">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+                <span>Directions</span>
+              </a>
+              <a id="drawer-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline drawer-link-btn" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" aria-hidden="true">
+                  <path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                </svg>
+                <span>Open in Google Maps</span>
+              </a>
+            </div>
+
+            <div id="drawer-amenities" class="drawer-section" hidden>
+              <h3 class="drawer-section-label">Highlights</h3>
+              <p id="drawer-amenities-text" class="drawer-amenities-text"></p>
+            </div>
+
+            <div id="drawer-info-rows" class="drawer-section drawer-info-rows"></div>
+
+            <div class="drawer-section">
+              <div class="reviews-header">
+                <h3 class="reviews-title">Google Reviews</h3>
+                <span id="reviews-total" class="reviews-total"></span>
+              </div>
+              <div id="drawer-reviews-error" class="reviews-error" hidden></div>
+              <div id="drawer-reviews-skeleton" class="reviews-list" hidden>
+                <div class="review-skeleton"><div class="skeleton-row"><div class="skeleton-warm skel-avatar"></div><div class="skel-col"><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line xs w-1/3"></div></div></div><div class="skeleton-warm skeleton-line sm w-full"></div><div class="skeleton-warm skeleton-line sm w-4/5"></div></div>
+                <div class="review-skeleton"><div class="skeleton-row"><div class="skeleton-warm skel-avatar"></div><div class="skel-col"><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line xs w-1/3"></div></div></div><div class="skeleton-warm skeleton-line sm w-full"></div><div class="skeleton-warm skeleton-line sm w-4/5"></div></div>
+                <div class="review-skeleton"><div class="skeleton-row"><div class="skeleton-warm skel-avatar"></div><div class="skel-col"><div class="skeleton-warm skeleton-line sm w-1/2"></div><div class="skeleton-warm skeleton-line xs w-1/3"></div></div></div><div class="skeleton-warm skeleton-line sm w-full"></div><div class="skeleton-warm skeleton-line sm w-4/5"></div></div>
+              </div>
+              <p id="drawer-reviews-empty" class="reviews-empty" hidden></p>
+              <div id="drawer-reviews-list" class="reviews-list"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Compact Cookie Notice Box -->
+    <aside
+      id="cookie-modal"
+      class="cookie-modal"
+      role="dialog"
+      aria-labelledby="cookie-modal-title"
+      aria-describedby="cookie-modal-desc"
+      hidden
+    >
+      <div class="cookie-modal-head">
+        <span class="cookie-modal-title-wrap">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="icon-sm cookie-icon"
+            aria-hidden="true"
+          >
+            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+            <path d="M8.5 8.5v.01" />
+            <path d="M16 15.5v.01" />
+            <path d="M12 12v.01" />
+            <path d="M11 17v.01" />
+            <path d="M7 14v.01" />
+          </svg>
+          <h2 id="cookie-modal-title" class="cookie-modal-title">Cookies &amp; Storage</h2>
+        </span>
+        <button type="button" id="cookie-close-btn" class="cookie-close-btn" aria-label="Dismiss cookie notice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-xs" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="cookie-modal-desc" class="cookie-modal-desc">
+        We use local browser storage to remember your saved spots and preferences. No tracking cookies are used by this app.
+      </p>
+      <div class="cookie-modal-actions">
+        <button type="button" id="cookie-decline-btn" class="cookie-btn cookie-btn-secondary">Decline</button>
+        <button type="button" id="cookie-accept-btn" class="cookie-btn cookie-btn-primary">Accept</button>
+      </div>
+    </aside>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

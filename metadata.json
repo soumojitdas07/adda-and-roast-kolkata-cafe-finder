@@ -1,0 +1,6 @@
+{
+  "name": "Adda & Roast — Kolkata Cafe Finder",
+  "description": "Discover the best cafes across Kolkata with live Google Maps locations, photos, ratings, reviews, and sorting by rating, price, and distance.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
